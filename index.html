@@ -1,543 +1,151 @@
-
-
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MCDO Dashboard | Raipur Division</title>
+<title>CLI MCDO Dashboard | Raipur Division</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
-/* ============================================================ VARIABLES */
-:root {
-  --bg:      #020617;
-  --bg2:     #0f172a;
-  --bg3:     #1e293b;
-  --card:    rgba(255,255,255,0.04);
-  --card2:   rgba(255,255,255,0.06);
-  --border:  rgba(0,245,255,0.35);
-  --blue:    #00f5ff;
-  --cyan:    #00f5ff;
-  --green:   #22c55e;
-  --red:     #ef4444;
-  --orange:  #f59e0b;
-  --purple:  #8b5cf6;
-  --yellow:  #eab308;
-  --t1:      #e2e8f0;
-  --t2:      #94a3b8;
-  --t3:      #4a6080;
-  --grid:    rgba(255,255,255,0.03);
-  --neon-blue:   #00f5ff;
-  --neon-purple: #8b5cf6;
-  --neon-green:  #22c55e;
-  --neon-red:    #ef4444;
-}
-* { margin:0; padding:0; box-sizing:border-box; }
-body {
-  background: linear-gradient(-45deg, var(--bg), var(--bg2), var(--bg3), #000000);
-  background-size: 400% 400%;
-  animation: gradientMove 30s ease infinite;
-  color: var(--t1);
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-@keyframes gradientMove {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-body::after {
-  content: "";
-  position: fixed;
-  width: 100%; height: 100%;
-  background:
-    radial-gradient(circle at 15% 25%, rgba(0,245,255,0.08), transparent 40%),
-    radial-gradient(circle at 85% 75%, rgba(139,92,246,0.08), transparent 40%);
-  pointer-events: none;
-  z-index: 0;
-}
-.particle {
-  position: fixed;
-  width: 3px; height: 3px;
-  background: var(--neon-blue);
-  border-radius: 50%;
-  animation: floatUp linear infinite;
-  opacity: 0.3;
-  z-index: 0;
-}
-@keyframes floatUp {
-  from { transform: translateY(100vh); }
-  to   { transform: translateY(-10vh); }
-}
-
-/* ============================================================ HEADER */
-.header {
-  background: linear-gradient(135deg,#020617,#0f172a,#020617);
-  border-bottom: 1px solid rgba(0,245,255,0.4);
-  padding: 0 24px;
-  display: flex; align-items: center; justify-content: space-between;
-  min-height: 56px; position: sticky; top:0; z-index: 200;
-  box-shadow: 0 2px 30px rgba(0,245,255,0.15);
-}
-.logo-circle {
-  width:36px; height:36px; border-radius:50%;
-  background: linear-gradient(135deg,#00f5ff,#8b5cf6);
-  display:flex; align-items:center; justify-content:center;
-  font-size:14px; font-weight:900; color:#fff;
-  border:2px solid var(--neon-blue);
-  box-shadow: 0 0 12px rgba(0,245,255,0.4);
-}
-.header-left { display:flex; align-items:center; gap:14px; }
-.header-center {
-  position:absolute; left:50%; transform:translateX(-50%);
-  text-align:center; pointer-events:none;
-}
-.header-center h1 {
-  font-size:16px; font-weight:900; letter-spacing:3px;
-  background:linear-gradient(90deg,#00f5ff,#8b5cf6,#00f5ff);
-  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-  text-transform:uppercase;
-  filter: drop-shadow(0 0 6px rgba(0,245,255,0.4));
-}
-.header-center p { font-size:11px; color:var(--t2); letter-spacing:1.5px; margin-top:3px; }
-.header-right { display:flex; align-items:center; gap:12px; }
-.live-badge {
-  background: rgba(0,245,255,0.1); border: 1px solid rgba(0,245,255,0.4);
-  color:var(--neon-blue); padding:4px 12px; border-radius:20px;
-  font-size:10px; font-weight:800; letter-spacing:1px;
-  box-shadow: 0 0 8px rgba(0,245,255,0.2);
-  animation: pulse 2s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%,100% { box-shadow:0 0 8px rgba(0,245,255,0.2); }
-  50%      { box-shadow:0 0 16px rgba(0,245,255,0.5); }
-}
-.clock { font-size:13px; color:var(--cyan); font-weight:700; font-variant-numeric:tabular-nums; }
-
-/* ============================================================ MAIN CONTENT */
-.main-content { position:relative; z-index:1; padding:10px 16px; }
-
-/* ============================================================ FILTER BAR */
-.filter-bar {
-  display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;
-  background: rgba(255,255,255,0.04);
-  border: 1.5px solid rgba(0,245,255,0.35);
-  border-radius:10px; padding:8px 14px;
-  margin-bottom:8px;
-  box-shadow: 0 0 18px rgba(0,245,255,0.1);
-}
-.filter-group { display:flex; flex-direction:column; gap:5px; }
-.filter-label { font-size:10px; color:var(--t2); text-transform:uppercase; letter-spacing:1px; font-weight:700; }
-select, input[type="text"], input[type="date"] {
-  background:#000000; border:1px solid #38bdf8;
-  color:#7dd3fc; padding:5px 10px; border-radius:8px;
-  font-size:11px; cursor:pointer; outline:none;
-  transition:border-color .2s, background .2s;
-  font-family:inherit; font-weight:700;
-}
-input[type="date"] { color-scheme:dark; min-width:140px; }
-select { min-width:180px; }
-select option { background:#000000; color:#7dd3fc; font-weight:700; }
-select:hover, select:focus,
-input[type="text"]:hover, input[type="text"]:focus,
-input[type="date"]:hover, input[type="date"]:focus { border-color:#7dd3fc; }
-.btn {
-  background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
-  border: 1px solid rgba(0,245,255,0.5);
-  color:#fff; font-weight:800; letter-spacing:.5px;
-  padding:5px 14px; border-radius:8px;
-  font-size:11px; cursor:pointer; font-family:inherit;
-  box-shadow: 0 0 10px rgba(0,245,255,0.2);
-  transition: transform .15s, box-shadow .15s;
-  white-space: nowrap;
-}
-.btn:hover { transform:scale(1.04); box-shadow: 0 0 16px rgba(139,92,246,0.4); }
-.btn-reset {
-  background:rgba(0,0,0,0.5); border:1px solid rgba(0,245,255,0.3);
-  color:var(--cyan);
-}
-.filter-sep { width:1px; height:38px; background:var(--border); align-self:flex-end; }
-.filter-title {
-  font-size:13px; font-weight:800; color:var(--cyan); letter-spacing:1px;
-  text-transform:uppercase; align-self:center; margin-right:4px;
-  white-space: nowrap;
-}
-
-/* Quick filter chip buttons */
-.quick-filters {
-  display:flex; gap:8px; flex-wrap:wrap; align-items:center;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(0,245,255,0.2);
-  border-radius:10px; padding:10px 16px;
-  margin-bottom:14px;
-}
-.qf-label { font-size:10px; color:var(--t2); text-transform:uppercase; letter-spacing:1px; font-weight:700; white-space:nowrap; }
-.chip {
-  background: rgba(0,245,255,0.08); border:1px solid rgba(0,245,255,0.25);
-  color:var(--t2); padding:4px 12px; border-radius:20px;
-  font-size:10px; font-weight:800; cursor:pointer; letter-spacing:.5px;
-  text-transform:uppercase; transition:all .15s; white-space:nowrap;
-}
-.chip:hover, .chip.active {
-  background:rgba(0,245,255,0.2); border-color:var(--cyan);
-  color:var(--cyan); box-shadow:0 0 8px rgba(0,245,255,0.2);
-}
-.chip.active { background:rgba(0,245,255,0.15); }
-
-/* ============================================================ SUMMARY TOTALS ROW */
-.summary-row {
-  display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
-  gap:8px; margin-bottom:14px;
-}
-.sum-card {
-  background:rgba(0,0,0,0.5); border:1.5px solid rgba(0,245,255,0.25);
-  border-radius:10px; padding:10px 12px; text-align:center;
-  position:relative; overflow:hidden; transition: transform .2s, box-shadow .2s;
-}
-.sum-card:hover { transform:translateY(-2px); box-shadow:0 0 14px rgba(0,245,255,0.2); }
-.sum-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--cyan); }
-.sum-val { font-size:22px; font-weight:900; color:var(--cyan); line-height:1; }
-.sum-lbl { font-size:8px; color:var(--t3); text-transform:uppercase; letter-spacing:.5px; margin-top:3px; font-weight:700; }
-
-/* ============================================================ CHART PANEL */
-.chart-panel {
-  background: rgba(255,255,255,0.04);
-  backdrop-filter: blur(25px);
-  border: 1.5px solid rgba(0,245,255,0.45);
-  border-radius: 10px; padding: 8px 14px;
-  margin-bottom:8px;
-  box-shadow: 0 0 18px rgba(0,245,255,0.15);
-}
-.chart-panel-header {
-  display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; flex-wrap:wrap; gap:6px;
-}
-.chart-panel-title {
-  font-size:14px; font-weight:800; color:var(--t1);
-  display:flex; align-items:center; gap:8px;
-}
-.pdot { width:8px; height:8px; border-radius:50%; background:var(--blue); flex-shrink:0; }
-.chart-type-switch {
-  display:flex; gap:0; border:1px solid rgba(0,245,255,0.4); border-radius:8px; overflow:hidden;
-}
-.switch-btn {
-  background:rgba(0,0,0,0.5); border:none; color:var(--t2);
-  padding:5px 12px; font-size:10px; font-weight:800; cursor:pointer;
-  font-family:inherit; letter-spacing:.5px; text-transform:uppercase;
-  transition:all .15s;
-}
-.switch-btn.active { background:linear-gradient(45deg,var(--neon-blue),var(--neon-purple)); color:#fff; }
-.switch-btn:hover:not(.active) { background:rgba(0,245,255,0.1); color:var(--cyan); }
-.chart-wrap { position:relative; height:calc(100vh - 56px - 10px - 68px - 8px - 68px - 8px - 36px - 8px - 36px - 8px); min-height:160px; }
-
-/* ============================================================ SECTION TITLE */
-.section-title {
-  font-size:11px; font-weight:800; color:var(--cyan);
-  text-transform:uppercase; letter-spacing:2px;
-  display:flex; align-items:center; gap:8px; margin-bottom:6px;
-}
-.section-title::after {
-  content:''; flex:1; height:1px; background:linear-gradient(90deg,rgba(0,245,255,0.4),transparent);
-}
-
-/* ============================================================ CARDS GRID */
-.cards-grid {
-  display:grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap:5px; margin-bottom:8px;
-}
-.util-card {
-  background: #000000;
-  border: 1.5px solid rgba(0,245,255,0.3);
-  border-radius:6px; padding:5px 8px;
-  position:relative; overflow:hidden;
-  transition:transform .2s, box-shadow .2s;
-  box-shadow: 0 0 10px rgba(0,245,255,0.08);
-  cursor:pointer;
-}
-.util-card:hover { transform:translateY(-3px); box-shadow:0 0 22px rgba(139,92,246,0.35); border-color:rgba(0,245,255,0.6); }
-.util-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
-.uc-blue::before   { background:var(--blue); }
-.uc-green::before  { background:var(--green); }
-.uc-red::before    { background:var(--red); }
-.uc-orange::before { background:var(--orange); }
-.uc-purple::before { background:var(--purple); }
-.uc-cyan::before   { background:var(--cyan); }
-.uc-yellow::before { background:var(--yellow); }
-.uc-pink::before   { background:#ec4899; }
-.uc-teal::before   { background:#14b8a6; }
-.uc-indigo::before { background:#6366f1; }
-.util-card .uc-icon { font-size:10px; margin-bottom:1px; }
-.util-card .uc-label {
-  font-size:7px; color:var(--t2); letter-spacing:.3px;
-  text-transform:uppercase; margin-bottom:1px; font-weight:700; line-height:1.2;
-  min-height:16px;
-}
-.util-card .uc-value { font-size:15px; font-weight:900; line-height:1; }
-.uc-blue .uc-value   { color:var(--blue); }
-.uc-green .uc-value  { color:var(--green); }
-.uc-red .uc-value    { color:var(--red); }
-.uc-orange .uc-value { color:var(--orange); }
-.uc-purple .uc-value { color:var(--purple); }
-.uc-cyan .uc-value   { color:var(--cyan); }
-.uc-yellow .uc-value { color:var(--yellow); }
-.uc-pink .uc-value   { color:#ec4899; }
-.uc-teal .uc-value   { color:#14b8a6; }
-.uc-indigo .uc-value { color:#6366f1; }
-.util-card .uc-sub { font-size:7px; color:var(--t3); margin-top:1px; font-weight:600; }
-
-/* ============================================================ TABLE PANEL */
-.tbl-panel {
-  background: rgba(255,255,255,0.04);
-  backdrop-filter: blur(25px);
-  border: 1.5px solid rgba(0,245,255,0.45);
-  border-radius: 14px; padding: 18px 20px;
-  margin-bottom:20px;
-  box-shadow: 0 0 18px rgba(0,245,255,0.15);
-}
-.tbl-panel-header {
-  display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px;
-}
-.tbl-panel-title { font-size:14px; font-weight:800; color:var(--t1); display:flex; align-items:center; gap:8px; }
-.tbl-wrap { overflow-x:auto; }
-.tbl-wrap::-webkit-scrollbar { height:4px; }
-.tbl-wrap::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
-table.dtbl { width:100%; border-collapse:collapse; font-size:12px; }
-table.dtbl thead th {
-  background: rgba(0,245,255,0.08); color:var(--cyan);
-  padding:10px 10px; text-align:left;
-  font-size:9px; text-transform:uppercase; letter-spacing:1px;
-  border-bottom: 1px solid rgba(0,245,255,0.3); white-space:nowrap;
-  position:sticky; top:0; z-index:2;
-}
-table.dtbl tbody tr { border-bottom:1px solid rgba(255,255,255,0.03); transition:background .1s; }
-table.dtbl tbody tr:hover { background:rgba(255,255,255,0.025); }
-table.dtbl td { padding:8px 10px; color:var(--t1); white-space:nowrap; font-size:11px; }
-
-/* ============================================================ BADGE */
-.badge {
-  display:inline-block; padding:2px 7px; border-radius:4px;
-  font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:.5px;
-}
-.badge-cyan   { background:rgba(0,245,255,0.1);   color:var(--cyan);   border:1px solid rgba(0,245,255,0.3); }
-.badge-green  { background:rgba(34,197,94,0.1);   color:var(--green);  border:1px solid rgba(34,197,94,0.3); }
-.badge-red    { background:rgba(239,68,68,0.1);   color:var(--red);    border:1px solid rgba(239,68,68,0.3); }
-.badge-orange { background:rgba(245,158,11,0.1);  color:var(--orange); border:1px solid rgba(245,158,11,0.3); }
-.badge-purple { background:rgba(139,92,246,0.1);  color:var(--purple); border:1px solid rgba(139,92,246,0.3); }
-.badge-yellow { background:rgba(234,179,8,0.1);   color:var(--yellow); border:1px solid rgba(234,179,8,0.3); }
-
-/* ============================================================ SCROLLBAR */
-::-webkit-scrollbar { width:6px; height:6px; }
-::-webkit-scrollbar-track { background:rgba(0,0,0,0.3); }
-::-webkit-scrollbar-thumb { background:rgba(0,245,255,0.3); border-radius:3px; }
-
-/* ============================================================ EMPTY */
-.empty-msg {
-  text-align:center; padding:40px 20px; color:var(--t3);
-  font-size:13px; font-weight:700; letter-spacing:1px;
-}
-.empty-icon { font-size:36px; margin-bottom:10px; opacity:.4; }
-
-/* ============================================================ STATUS BAR */
-.status-bar {
-  display: none; align-items:center; gap:14px; flex-wrap:wrap;
-  border-bottom:1.5px solid rgba(245,158,11,0.45);
-  padding:10px 24px; font-size:12px; color:#fcd34d;
-  position:sticky; top:56px; z-index:190;
-  background: rgba(245,158,11,0.10);
-  box-shadow:0 2px 18px rgba(245,158,11,0.1);
-}
-
-/* ============================================================ MONTH CHIPS CONTAINER */
-.month-chips { display:flex; gap:6px; flex-wrap:wrap; }
-.month-chip {
-  background:rgba(0,0,0,0.4); border:1px solid rgba(0,245,255,0.2);
-  color:var(--t3); padding:3px 10px; border-radius:14px;
-  font-size:10px; font-weight:700; cursor:pointer; letter-spacing:.5px; transition:all .15s;
-}
-.month-chip:hover, .month-chip.active {
-  background:rgba(139,92,246,0.2); border-color:var(--purple);
-  color:var(--purple);
-}
-
-/* Result info */
-.result-info { font-size:11px; color:var(--t3); font-weight:700; letter-spacing:.5px; }
+:root{--bg:#eaf7f9;--panel:#e4e5e8;--line:#dcdde1;--head:#d3d5d9;--ink:#161616;--mute:#55595e;--teal:#006d82;--cyan:#00a0bf;--pale:#e9f8fb}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px 'Segoe UI',system-ui,sans-serif}
+header{background:var(--teal);color:#fff;padding:14px 16px;text-align:center}
+h1{font-size:clamp(24px,7.5vw,34px);line-height:1.2}header p{color:#e9f8fb;font-size:16px}.count{color:var(--mute);font-size:12px}
+main{padding:14px;max-width:1300px;margin:auto}
+.panel{background:var(--panel);border:1px solid #eeeef1;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,53,63,.08)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end}
+label{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+select,input,button{display:block;width:100%;height:36px;margin-top:4px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+button{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600;cursor:pointer}
+button:hover{background:#02353f}
+.actions .pdf:hover{background:#8e0000}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+h2{font-size:15px;margin-bottom:8px}
+.chart{position:relative;height:480px;min-width:760px}
+.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:12px}
+.split h2{text-align:center}
+.split>.panel:first-child .scroll{max-height:none}
+.side .sidehead{background:var(--teal);color:#fff;border-radius:8px;padding:8px}
+.side th:not(:first-child),.side td:not(:first-child){text-align:right}
+tfoot td{font-weight:700;background:var(--pale);position:sticky;bottom:0}
+@media(max-width:1150px){.split{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow:auto;max-height:480px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--head);color:var(--ink);position:sticky;top:0;white-space:nowrap}
+tbody tr:hover{background:var(--pale)}td b{color:var(--teal);font-size:13px}
+#statusBanner{display:none}
+.actions{display:flex;justify-content:flex-end;margin-bottom:8px}
+.actions .pdf{background:#c62828;border-color:#c62828;width:auto;height:28px;margin:0;padding:0 12px;font-size:12px}
+tr.open{cursor:pointer}
+.link{all:unset;cursor:pointer;color:var(--teal);font-weight:700;text-decoration:underline}
+.link:focus-visible{outline:2px solid var(--cyan)}
+.field{font-size:12px;font-weight:600;color:var(--mute)}
+.multi{position:relative;margin-top:4px}
+.multi summary{height:36px;line-height:34px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-size:13px;font-weight:400;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.multi summary{list-style:none}
+.multi summary::-webkit-details-marker{display:none}
+.multi summary::after{content:'▾';float:right}
+.menu{position:absolute;z-index:20;top:40px;left:0;width:290px;max-width:85vw;max-height:320px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;box-shadow:0 8px 24px rgba(0,53,63,.2)}
+.menu label{display:flex;gap:8px;align-items:center;padding:6px 4px;color:var(--ink);font-weight:400;font-size:13px;cursor:pointer}
+.menu label:hover{background:var(--pale)}
+.menu input{width:16px;height:16px;margin:0;flex:none;accent-color:var(--teal)}
+[hidden]{display:none!important}
+#scCounts{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;font-size:20px;color:var(--teal);margin-bottom:12px}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start;max-width:1560px;margin:auto;padding:14px}
+.layout main{padding:0;max-width:none;margin:0;width:100%}
+.tree{position:sticky;top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 1px 4px rgba(0,53,63,.08)}
+.tree summary{cursor:pointer;list-style:none;padding:8px 6px;font-size:13px;font-weight:700;color:var(--teal)}
+.tree summary::-webkit-details-marker{display:none}
+.tree summary::before{content:'▸';display:inline-block;width:16px}
+.tree details[open]>summary::before{content:'▾'}
+.tree ul{list-style:none;margin:0 0 6px 11px}
+.tree li{position:relative;padding:3px 0 3px 16px}
+.tree li::before{content:'';position:absolute;left:0;top:0;bottom:0;border-left:2px solid #b9d9df}
+.tree li::after{content:'';position:absolute;left:0;top:50%;width:12px;border-top:2px solid #b9d9df}
+.tree li:last-child::before{bottom:50%}
+.tree button{height:auto;min-height:38px;margin:0;padding:8px 10px;text-align:left;background:transparent;border-color:transparent;color:var(--ink);font-weight:600}
+.tree button:hover{background:var(--pale)}
+.tree>button{font-weight:700;color:var(--teal)}
+.tree button[aria-current="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.tree{position:static}}
+.stats{max-width:640px;margin:auto;background:#fff}
+.stats td:last-child,.stats th:last-child{text-align:center;width:110px}
+.stats .group td{background:var(--teal);color:#fff;font-weight:700;text-align:left}
+.pivot th,.pivot td{padding:7px 4px}
+.pivot th{white-space:normal;vertical-align:bottom;text-align:center}
+.pivot td{text-align:center}
+.pivot th:first-child,.pivot td:first-child{text-align:left;min-width:150px;padding-left:8px;position:sticky;left:0}
+.pivot th:first-child{z-index:2}
+.pivot td:first-child{background:#e4e5e8;font-weight:600}
+.form th{position:static;text-align:center;white-space:normal}
+.form .lp{background:var(--teal);color:#fff}
+.form .alp{background:#2e7d4f;color:#fff}
+#pieBox{position:relative;height:420px}
+#piePanel h2{text-align:center}
 </style>
 </head>
 <body>
-
-<!-- Particles -->
-<div class="particle" style="left:5%;animation-duration:12s;animation-delay:0s;"></div>
-<div class="particle" style="left:15%;animation-duration:18s;animation-delay:3s;background:#8b5cf6;"></div>
-<div class="particle" style="left:30%;animation-duration:14s;animation-delay:6s;"></div>
-<div class="particle" style="left:50%;animation-duration:20s;animation-delay:2s;background:#22c55e;"></div>
-<div class="particle" style="left:70%;animation-duration:16s;animation-delay:8s;"></div>
-<div class="particle" style="left:85%;animation-duration:11s;animation-delay:4s;background:#8b5cf6;"></div>
-<div class="particle" style="left:95%;animation-duration:19s;animation-delay:1s;"></div>
-
-<!-- HEADER -->
-<div class="header">
-  <div class="header-left">
-    <div class="logo-circle">M</div>
-    <div>
-      <div style="font-size:15px;font-weight:900;background:linear-gradient(90deg,#00f5ff,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">RAIPUR DIVISION</div>
-      <div style="font-size:10px;color:var(--t2);letter-spacing:1px;">S.E.C. RAILWAY</div>
-    </div>
-  </div>
-  <div class="header-center">
-    <h1>📋 MCDO CHECK DASHBOARD</h1>
-    <p>RAIPUR DIVISION &nbsp;·&nbsp; MECHANICAL CHECK / DRIVE OPERATIONS MONITORING</p>
-  </div>
-  <div class="header-right">
-    <div id="grandTotalBadge" style="font-size:11px;background:rgba(0,245,255,0.12);border:1px solid rgba(0,245,255,0.35);color:var(--cyan);padding:4px 14px;border-radius:12px;font-weight:700;letter-spacing:.5px;">Total: 0</div>
-    <div class="live-badge">● LIVE</div>
-    <div class="clock" id="clockEl">--:--:--</div>
-  </div>
+<header><h1>CLI MCDO Dashboard</h1><p>Raipur Division, S.E.C. Railway</p></header>
+<div class="layout">
+<nav class="tree" aria-label="Dashboard sections">
+  <button type="button" id="tabSc" aria-current="false" onclick="showTab('sc')">SPM AND CVVRS</button>
+  <details open><summary>Checks and Inspections</summary>
+    <ul>
+      <li><button type="button" id="tabAmb" aria-current="true" onclick="showTab('amb')">Ambush Details</button></li>
+      <li><button type="button" id="tabInsp" aria-current="false" onclick="showTab('insp')">Inspection and Other Data</button></li>
+    </ul></details>
+  <details open><summary>Crew and Monitoring</summary>
+    <ul>
+      <li><button type="button" id="tabCrew" aria-current="false" onclick="showTab('crew')">Crew Data</button></li>
+      <li><button type="button" id="tabMon" aria-current="false" onclick="showTab('mon')">LP, ALP, LPS Monitoring Details</button></li>
+      <li><button type="button" id="tabBeat" aria-current="false" onclick="showTab('beat')">End to End Beat</button></li>
+    </ul></details>
+</nav>
+<main>
+<div id="statusBanner" class="panel" role="status"></div>
+<div class="panel filters">
+  <label id="fromField">From date<input type="date" id="fromDate"></label>
+  <label id="toField">To date<input type="date" id="toDate"></label>
+  <div class="field">CLI name<details class="multi" id="cliBox"><summary id="cliLabel">All CLIs</summary>
+    <div class="menu"><button type="button" onclick="clearTicks('cliList')">Clear ticks (show all)</button><div id="cliList"></div></div></details></div>
+  <div class="field" id="typeField"><span id="typeTitle">Ambush type</span><details class="multi" id="typeBox"><summary id="typeLabel">All types</summary>
+    <div class="menu"><button type="button" onclick="clearTicks(tab === 'insp' ? 'inspList' : 'typeList')">Clear ticks (show all)</button><div id="typeList"></div><div id="inspList" hidden></div></div></details></div>
+  <div class="field">Month<details class="multi" id="monthBox"><summary id="monthLabel">All months</summary>
+    <div class="menu"><button type="button" onclick="clearTicks('monthList')">Clear ticks (show all)</button><div id="monthList"></div></div></details></div>
+  <label id="yearField">Year<select id="yearFilter"><option value="">All years</option></select></label>
+  <label id="scYearField" hidden>Year<select id="scYear"><option>2027</option></select></label>
+  <button onclick="resetFilters()">Reset filters</button>
+  <button onclick="fetchData()">Get data</button>
 </div>
-
-<!-- STATUS BANNER -->
-<div id="statusBanner" class="status-bar"></div>
-
-<!-- MAIN CONTENT -->
-<div class="main-content">
-
-  <!-- ===== FILTER BAR ===== -->
-  <div class="filter-bar">
-    <div class="filter-title">🔍 Filters</div>
-
-    <div class="filter-group">
-      <div class="filter-label">CLI Name</div>
-      <select id="cliFilter">
-        <option value="">— All CLIs —</option>
-      </select>
-    </div>
-
-    <div class="filter-group">
-      <div class="filter-label">HQ</div>
-      <select id="hqFilter"><option value="">— All HQ —</option></select>
-    </div>
-
-    <div class="filter-sep"></div>
-
-    <div class="filter-group">
-      <div class="filter-label">Month</div>
-      <select id="monthFilter">
-        <option value="">— All Months —</option>
-        <option value="01">January</option>
-        <option value="02">February</option>
-        <option value="03">March</option>
-        <option value="04">April</option>
-        <option value="05">May</option>
-        <option value="06">June</option>
-        <option value="07">July</option>
-        <option value="08">August</option>
-        <option value="09">September</option>
-        <option value="10">October</option>
-        <option value="11">November</option>
-        <option value="12">December</option>
-      </select>
-    </div>
-
-    <div class="filter-group">
-      <div class="filter-label">Year</div>
-      <select id="yearFilter">
-        <option value="">— All Years —</option>
-        
-      </select>
-    </div>
-
-    <div class="filter-sep"></div>
-
-    <div class="filter-group">
-      <div class="filter-label">Check / Field</div>
-      <select id="checkFilter">
-        <option value="">— All Checks —</option>
-      </select>
-    </div>
-
-    <div class="filter-sep"></div>
-
-    <div class="filter-group">
-      <div class="filter-label">From Date</div>
-      <input type="date" id="fromDate" />
-    </div>
-    <div class="filter-group">
-      <div class="filter-label">To Date</div>
-      <input type="date" id="toDate" />
-    </div>
-
-    <button class="btn" onclick="applyFilters()">⚡ Apply</button>
-    <button class="btn btn-reset" onclick="resetFilters()">↺ Reset</button>
-    <button class="btn" style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,245,255,0.3);color:var(--cyan);margin-left:auto;" onclick="fetchData()">🔄 Refresh</button>
-  </div>
-
-  <!-- ===== SUMMARY TOTAL CARDS ===== -->
-  <div class="section-title" style="justify-content:space-between;flex-wrap:wrap;gap:6px;">
-    <span style="display:flex;align-items:center;gap:8px;">📊 MCDO Field Summary — Column Sum</span>
-    <span class="result-info" id="resultInfo">Showing all records</span>
-  </div>
-  <div class="cards-grid" id="cardsGrid">
-    <!-- Cards injected by JS -->
-    <div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--cyan);font-size:13px;font-weight:700;letter-spacing:1px;">
-      <div style="font-size:26px;margin-bottom:8px;animation:pulse 1.5s infinite;">⏳</div>
-      Loading data from Google Sheets…
-    </div>
-  </div>
-
-  <!-- ===== CHART PANEL ===== -->
-  <div class="chart-panel">
-    <div class="chart-panel-header">
-      <div class="chart-panel-title">
-        <div class="pdot"></div>
-        📈 Group-wise Field Sum Overview
-      </div>
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <select onchange="switchGroup(this.value)" style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,245,255,0.3);color:var(--cyan);padding:5px 8px;border-radius:8px;font-size:11px;"><option value="lp">LP / ALP</option><option value="trn">Train & LC</option><option value="insp">Inspections</option><option value="od">Overdue</option><option value="amb" selected>Ambush Checks</option></select>
-        <div id="chartDateRange" style="font-size:11px;color:var(--t2);letter-spacing:1px;"></div>
-        <div class="chart-type-switch">
-          <button class="switch-btn active" id="btnBar" onclick="switchChart('bar')">📊 Bar</button>
-          <button class="switch-btn" id="btnLine" onclick="switchChart('line')">📈 Line</button>
-          <button class="switch-btn" id="btnDoughnut" onclick="switchChart('doughnut')">🍩 Donut</button>
-        </div>
-      </div>
-    </div>
-    <div class="chart-wrap">
-      <canvas id="mainChart"></canvas>
-    </div>
-  </div>
-
-  <!-- ===== DATA TABLE PANEL ===== -->
-  <div class="tbl-panel" id="tablePanel">
-    <div class="tbl-panel-header">
-      <div class="tbl-panel-title">
-        <div class="pdot" style="background:var(--green);"></div>
-        <span id="tablePanelTitle">📋 MCDO Submissions (click row for LP / Beat tables)</span>
-      </div>
-      <span id="tableBadge" class="badge badge-cyan">0 Records</span>
-    </div>
-    <div class="tbl-wrap" style="max-height:450px;overflow-y:auto;">
-      <table class="dtbl">
-        <thead><tr><th>#</th><th>Timestamp</th><th>CLI Name</th><th>HQ</th><th>Month</th><th>Date</th><th>LP Allotted</th><th>LP FPI</th><th>ALPs Allotted</th><th>ALPs Counselled</th><th>Ambush Total</th><th>SPM Done</th><th>CVVRS Done</th><th>Overdue A/B/C</th><th>Abnormalities</th><th>Action Taken</th></tr></thead>
-        <tbody id="tableBody">
-          <tr><td colspan="16">
-            <div class="empty-msg">
-              <div class="empty-icon">📭</div>
-              No records yet — data loading from Google Sheets
-            </div>
-          </td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-</div><!-- /main-content -->
-
+<div class="actions" id="topActions"><button type="button" class="pdf" onclick="generatePDF()">Generate PDF</button></div>
+<div class="split">
+  <div class="panel"><h2 id="chartTitle">Division Ambush Summary</h2><div class="scroll"><div class="chart"><canvas id="mainChart"></canvas></div></div></div>
+  <div class="panel side"><h2 class="sidehead" id="sideTitle">Ambush Details</h2><div class="scroll"><table><thead><tr><th id="sideCol">Ambush type</th><th>Times</th><th>Sum</th></tr></thead><tbody id="detailBody"></tbody><tfoot id="detailFoot"></tfoot></table></div></div>
+</div>
+<div class="panel" id="piePanel" hidden><h2 id="pieTitle"></h2><div id="pieBox"><canvas id="pieChart"></canvas></div><p id="pieEmpty" hidden>No SPM or CVVRS entries for these filters.</p></div>
+<div class="panel" id="scPanel" hidden>
+<div class="actions"><button type="button" class="pdf" onclick="reportPDF()">PDF</button></div>
+<div id="scCounts" aria-live="polite"></div>
+<div id="cliCard" hidden><h2 id="cliTitle"></h2>
+<div class="scroll" style="margin-bottom:18px"><table><thead><tr><th>CLI name</th><th>HQ</th><th>Month</th><th>Year</th><th>No. of SPM</th><th>No. of CVVRS</th></tr></thead><tbody id="cliBody"></tbody></table></div></div>
+<h2 id="spmTitle">SPM Details</h2>
+<div class="scroll" style="margin-bottom:18px"><table><thead id="spmHead"></thead><tbody id="spmBody"></tbody><tfoot id="spmFoot"></tfoot></table></div>
+<h2 id="cvvrsTitle">CVVRS Details</h2>
+<div class="scroll" style="margin-bottom:18px"><table><thead id="cvvrsHead"></thead><tbody id="cvvrsBody"></tbody><tfoot id="cvvrsFoot"></tfoot></table></div></div>
+<div class="panel" id="crewPanel" hidden>
+<h2 id="statTitle">Assigned LP, ALP, LPS Statistics</h2>
+<div class="scroll" style="max-height:none;margin-bottom:18px"><table id="statTable"><thead id="statHead"></thead><tbody id="statBody"></tbody><tfoot id="statFoot"></tfoot></table></div>
+<div id="crewDetails">
+<h2 id="crewTitle">Monitoring Details of Assigned LP, ALP and LPS</h2>
+<div class="scroll" style="margin-bottom:18px"><table class="form"><thead id="crewHead"></thead><tbody id="crewBody"></tbody></table></div>
+<h2 id="beatTitle">End-to-End Beats Conducted</h2>
+<div class="scroll"><table><thead id="beatHead"></thead><tbody id="beatBody"></tbody></table></div></div></div>
+</main>
+</div>
 <script>
-/* ============================================================
-   CONFIGURATION
-============================================================ */
 const SPREADSHEET_ID = '18kXtkmzgQVjB2rNMTIFl0UCgO9hzxT8qVbhYldNUg_A';
 let APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzhIfpDtINRIZiEU2xV7HHx8wl3y4bs4HVCrabyvlUiRF-DksteGASrHwu0dKJfUzKSPA/exec';
 const SHEET_NAME = 'MCDO';
@@ -555,19 +163,22 @@ const GROUPS = [
 const MCDO_FIELDS = [];
 GROUPS.forEach(g => g.f.forEach(k => MCDO_FIELDS.push({ key:k, label:k, icon:g.icon, color:g.color, group:g.id })));
 
+const TYPES = MCDO_FIELDS.filter(f => f.group === 'amb' && !['Ambush Check Total (Summary)','Ambush Grand Total'].includes(f.key)).map(f => f.key);
+const SC = 'SPM AND CVVRS';
+let scOpen = false;
+let tab = 'amb';
+// Second tab: everything that is not an ambush check (SPM / CVVRS have their own tab)
+const INSP_TYPES = ['insp', 'trn', 'lp', 'od'].flatMap(id => GROUPS.find(g => g.id === id).f).filter(k => !/SPM|CVVRS/.test(k));
+// The merged type is listed as its two parts in the panel
+const PARTS = ['SPM Done (Summary)', 'CVVRS Done (Summary)'];
+const split = list => list.flatMap(t => t === SC ? PARTS : [t]);
+const shortName = t => t === PARTS[0] ? 'SPM' : t === PARTS[1] ? 'CVVRS' : t;
 const MONTHS = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
-const CHART_COLORS = ['#00f5ff','#22c55e','#f59e0b','#ef4444','#8b5cf6','#eab308','#14b8a6','#6366f1','#ec4899','#38bdf8','#a78bfa','#34d399','#fbbf24','#f87171','#60a5fa','#4ade80','#f97316','#a855f7','#06b6d4','#10b981','#84cc16','#e11d48','#0ea5e9','#7c3aed','#d97706','#16a34a','#dc2626','#2563eb'];
-
-/* STATE */
-let allRecords = [], filteredRecords = [], fieldCounts = {}, cliNames = new Set();
-let mainChartInstance = null, currentChartType = 'bar', currentChartGroup = 'amb';
-
+let allRecords = [], filteredRecords = [], cliNames = new Set();
 /* FETCH FROM GOOGLE SHEETS */
 const SHEET_GID = '2049200186'; // MCDO tab
 
 async function fetchData() {
-  const grid = document.getElementById('cardsGrid');
-  grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--cyan);font-size:13px;font-weight:700;letter-spacing:1px;"><div style="font-size:26px;margin-bottom:8px;animation:pulse 1.5s infinite;">⏳</div>Loading MCDO data from Google Sheets…</div>`;
   document.getElementById('statusBanner').style.display = 'none';
   const errors = [];
 
@@ -641,7 +252,7 @@ async function fetchData() {
   // All failed — NO demo data; show the real reason
   console.warn('All fetch strategies failed:', errors);
   allRecords = []; filteredRecords = []; cliNames = new Set();
-  populateFilters(); renderAll();
+  populateFilters(); applyFilters();
   showBanner(`❌ <b>Could not fetch live data from sheet MCDO.</b><br>${errors.join('<br>')}<br>Set the sheet to <b>Share → Anyone with the link → Viewer</b>, then press Retry.`);
 }
 
@@ -673,6 +284,14 @@ function dmyToISO(s) {
   const m = String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : '';
 }
+// Some reports keep a whole column of entries in one cell, one per line
+function splitLines(r, cols) {
+  const parts = cols.map(i => i < 0 || r[i] == null ? [] : String(r[i]).split(/\r?\n/).map(v => v.trim()));
+  return Array.from({ length: Math.max(0, ...parts.map(p => p.length)) }, (_, k) => parts.map(p => p[k] || ''))
+    .filter(row => row.some(Boolean));
+}
+const extraCols = {};   // SPM / CVVRS detail columns, if the sheet has them
+
 function processRows(rows, headers) {
   allRecords = []; cliNames = new Set();
   const hLow = headers.map(h => String(h||'').toLowerCase().trim());
@@ -687,19 +306,30 @@ function processRows(rows, headers) {
   const g = (r, n) => (C[n] >= 0 && r[C[n]] != null) ? String(r[C[n]]).trim() : '';
   const empty = r => r.every(c => c == null || String(c).trim() === '');
 
+  // SPM / CVVRS detail columns. A shared "SPM/CVVRS Type" column decides which table each entry goes to
+  const detail = headers.map((h, i) => ({ h: String(h || '').trim(), i }))
+    .filter(c => /SPM|CVVRS/i.test(c.h) && !MCDO_FIELDS.some(f => f.key.toLowerCase() === c.h.toLowerCase()));
+  const typeCol = detail.find(c => /SPM.*CVVRS|CVVRS.*SPM/i.test(c.h) && /type/i.test(c.h));
+  ['SPM', 'CVVRS'].forEach(p => extraCols[p] = detail.filter(c => c !== typeCol && c.h.toUpperCase().includes(p)));
+  const beatNames = ['Beat Date','Beat LP Name','Beat Loco No','Beat Train No','Beat From','Beat To'];
+  const beatAbn = hLow.findIndex(h => /beat.*abnormal/.test(h));
   let cur = null;
   rows.forEach(r => {
     if (empty(r)) return;
     if (g(r,'Timestamp') || g(r,'CLI Name')) {
       const ts = g(r,'Timestamp');
-      const yr = (ts.match(/(\d{4})/) || [])[1] || '';
+      const iso = dmyToISO(g(r,'Date of Submission')) || dmyToISO(ts);
+      // A December report filled in January belongs to the previous year
+      const mi = MONTHS.indexOf(g(r,'Month').toUpperCase());
+      let yr = iso ? iso.slice(0,4) : (ts.match(/(\d{4})/) || [])[1] || '';
+      if (iso && mi >= 0 && mi - (Number(iso.slice(5,7)) - 1) >= 10) yr = String(Number(yr) - 1);
       cur = {
         id: allRecords.length + 1, timestamp: ts, cliName: g(r,'CLI Name'), hq: g(r,'HQ'),
         month: g(r,'Month').toUpperCase(), year: yr,
         date: dmyToISO(g(r,'Date of Submission')) || dmyToISO(ts),
         dateRaw: g(r,'Date of Submission'),
         overdueReason: g(r,'Overdue Reason'), abnormal: g(r,'Ambush Abnormalities Found'), action: g(r,'Ambush Action Taken'),
-        checks: {}, lpRows: [], beatRows: []
+        checks: {}, lpRows: [], beatRows: [], extra: { SPM: [], CVVRS: [] }
       };
       MCDO_FIELDS.forEach(f => { const ci = fcol[f.key]; cur.checks[f.key] = (ci >= 0 && r[ci] != null) ? String(r[ci]).trim() : ''; });
       if (cur.cliName) cliNames.add(cur.cliName);
@@ -707,11 +337,18 @@ function processRows(rows, headers) {
     }
     if (!cur) return;
     // detail rows (LP table + Beat table) — present on first row and continuation rows
-    const lp = { sno:g(r,'LP S.No'), grade:g(r,'LP Grade'), lp:g(r,'Assigned LP Name'), lpFP:g(r,'LP Date of FP'), lpLC:g(r,'LP Date of Lobby Counselling'),
-                 alp:g(r,'Assigned ALP/LPS Name'), alpFP:g(r,'ALP Date of FP'), alpLC:g(r,'ALP Date of Lobby Counselling') };
-    if (lp.sno || lp.lp || lp.alp) cur.lpRows.push(lp);
-    const bt = { date:g(r,'Beat Date'), lp:g(r,'Beat LP Name'), loco:g(r,'Beat Loco No'), train:g(r,'Beat Train No'), from:g(r,'Beat From'), to:g(r,'Beat To') };
-    if (bt.date || bt.lp || bt.loco || bt.train) cur.beatRows.push(bt);
+    splitLines(r, ['LP S.No','LP Grade','Assigned LP Name','LP Date of FP','LP Date of Lobby Counselling','Assigned ALP/LPS Name','ALP Date of FP','ALP Date of Lobby Counselling'].map(n => C[n]))
+      .forEach(([sno, grade, lp, lpFP, lpLC, alp, alpFP, alpLC]) => { if (sno || lp || alp) cur.lpRows.push({ sno, grade, lp, lpFP, lpLC, alp, alpFP, alpLC }); });
+    splitLines(r, [...beatNames.map(n => C[n]), beatAbn]).forEach(([date, lp, loco, train, from, to, abn]) => cur.beatRows.push({ date, lp, loco, train, from, to, abn }));
+    ['SPM', 'CVVRS'].forEach(p => {
+      const cols = extraCols[p].map(c => c.i);
+      if (!typeCol) return cur.extra[p].push(...splitLines(r, cols));
+      let type = '';   // a blank line belongs to the type above it
+      splitLines(r, [typeCol.i, ...cols]).forEach(([t, ...values]) => {
+        type = t.toUpperCase() || type;
+        if (type ? type.includes(p) : num(cur.checks[`${p} Done (Summary)`])) cur.extra[p].push(values);
+      });
+    });
   });
 
   console.log(`Processed ${allRecords.length} submissions`);
@@ -722,183 +359,426 @@ function processRows(rows, headers) {
   applyFilters();
 }
 
-/* DEMO DATA */
-function loadDemoData() {
-  allRecords = []; cliNames = new Set(['DEMO CLI/1','DEMO CLI/2']);
-  for (let i = 0; i < 6; i++) {
-    const checks = {}; MCDO_FIELDS.forEach(f => checks[f.key] = String(Math.floor(Math.random()*10)));
-    allRecords.push({ id:i+1, timestamp:'', cliName:[...cliNames][i%2], hq:'BYT', month:'OCTOBER', year:'2026', date:'2026-10-0'+(i+1), dateRaw:'', overdueReason:'', abnormal:'', action:'', checks, lpRows:[], beatRows:[] });
-  }
-  filteredRecords = [...allRecords]; populateFilters(); applyFilters();
-  showBanner('⚠️ Running in <b>Demo Mode</b>. Live data could not be fetched from Google Sheets.');
-}
 
-/* POPULATE FILTERS */
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let chart = null;
+const addOption = (sel, value, text) => sel.add(new Option(text, value));
+$('typeList').innerHTML = TYPES.map(t => `<label><input type="checkbox" value="${esc(t)}">${esc(t)}</label>`).join('');
+const ticked = id => [...document.querySelectorAll(`#${id} input:checked:not(.all)`)].map(b => b.value);
+const picked = () => ['crew', 'mon', 'beat', 'sc'].includes(tab) ? [] : ticked(tab === 'insp' ? 'inspList' : 'typeList');
+const clis = () => ticked('cliList');
+const months = () => ticked('monthList');
+const oneCli = () => clis().length === 1 ? clis()[0] : '';
+const title = w => w[0] + w.slice(1).toLowerCase();
+const SC_YEAR = '2027';
+const yearValue = () => $(tab === 'sc' ? 'scYear' : 'yearFilter').value;
+const dateValue = id => tab === 'sc' ? '' : $(id).value;
+const boxes = (id, list, text = v => v) => {
+  const keep = ticked(id);
+  $(id).innerHTML = list.map(v => `<label><input type="checkbox" value="${esc(v)}"${keep.includes(v) ? ' checked' : ''}>${esc(text(v))}</label>`).join('');
+};
+const chosen = () => picked().length ? picked() : tab === 'insp' ? INSP_TYPES : TYPES;   // nothing ticked = all types
+const only = () => picked().length === 1 ? picked()[0] : '';
+boxes('inspList', INSP_TYPES);
+function showTab(name) {
+  tab = name;
+  const insp = tab === 'insp', crew = tab === 'crew', sc = tab === 'sc', beat = tab === 'beat', mon = tab === 'mon';
+  $('tabAmb').setAttribute('aria-current', tab === 'amb');
+  $('tabCrew').setAttribute('aria-current', crew);
+  $('typeField').hidden = crew || sc || beat || mon;
+  $('tabMon').setAttribute('aria-current', mon);
+  $('tabBeat').setAttribute('aria-current', beat);
+  $('tabSc').setAttribute('aria-current', sc);
+  ['fromField', 'toField', 'yearField'].forEach(id => $(id).hidden = sc);
+  $('scYearField').hidden = !sc;
+  $('topActions').hidden = sc;
+  $('crewPanel').hidden = !(crew || mon || beat);
+  // Crew Data, Monitoring and Beat share one panel, each showing only its own table
+  [$('statTitle'), $('statTable').parentElement].forEach(el => el.hidden = !crew);
+  [$('crewTitle'), $('crewBody').closest('.scroll')].forEach(el => el.hidden = !mon);
+  [$('beatTitle'), $('beatBody').closest('.scroll')].forEach(el => el.hidden = !beat);
+  $('tabInsp').setAttribute('aria-current', insp);
+  $('typeList').hidden = insp;
+  $('inspList').hidden = !insp;
+  $('typeTitle').textContent = insp ? 'Inspection type' : 'Ambush type';
+  $('sideTitle').textContent = insp ? 'Inspection Details' : 'Ambush Details';
+  $('sideCol').textContent = insp ? 'Inspection / item' : 'Ambush type';
+  $('detailFoot').hidden = insp;   // counts and KM cannot be added together
+  applyFilters();
+}
+function clearTicks(id) {
+  document.querySelectorAll(`#${id} input`).forEach(b => b.checked = false);
+  applyFilters();
+}
+document.addEventListener('click', e => document.querySelectorAll('.multi').forEach(box => { if (!box.contains(e.target)) box.open = false; }));
+boxes('monthList', MONTHS, title);
+
 function populateFilters() {
-  const sel = document.getElementById('cliFilter'); const keep = sel.value;
-  while (sel.options.length > 1) sel.remove(1);
-  [...cliNames].sort().forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
-  sel.value = keep;
-  const cf = document.getElementById('checkFilter');
-  if (cf.options.length <= 1) MCDO_FIELDS.forEach(f => { const o = document.createElement('option'); o.value = f.key; o.textContent = f.label; cf.appendChild(o); });
-  const hf = document.getElementById('hqFilter'); const hk = hf.value;
-  while (hf.options.length > 1) hf.remove(1);
-  [...new Set(allRecords.map(r => r.hq).filter(Boolean))].sort().forEach(h => { const o = document.createElement('option'); o.value = h; o.textContent = h; hf.appendChild(o); });
-  hf.value = hk;
-  const yf = document.getElementById('yearFilter');
-  [...new Set(allRecords.map(r => r.year).filter(Boolean))].forEach(y => { if (![...yf.options].some(o => o.value === y)) { const o = document.createElement('option'); o.value = y; o.textContent = y; yf.appendChild(o); } });
+  boxes('cliList', [...cliNames].sort());
+  $('cliList').insertAdjacentHTML('afterbegin', '<label><input type="checkbox" class="all"><b>All CLIs</b></label>');
+  const sel = $('yearFilter'), keep = sel.value, years = [...new Set(allRecords.map(r => r.year).filter(Boolean))].sort();
+  sel.length = 1;
+  years.forEach(v => addOption(sel, v, v));
+  sel.value = years.includes(keep) ? keep : '';
+  const sc = $('scYear'), scKeep = sc.value;
+  sc.length = 0;
+  [...new Set([...years, SC_YEAR])].sort().forEach(v => addOption(sc, v, v));
+  sc.value = years.includes(scKeep) ? scKeep : SC_YEAR;
 }
 
-/* FILTER */
+const qty = (r, type) => (type ? [type] : chosen()).reduce((s, t) => s + num(r.checks[t]), 0);
+
 function applyFilters() {
-  const cli = document.getElementById('cliFilter').value, hq = document.getElementById('hqFilter').value;
-  const month = document.getElementById('monthFilter').value, year = document.getElementById('yearFilter').value;
-  const check = document.getElementById('checkFilter').value;
-  const from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
-  filteredRecords = allRecords.filter(r => {
-    if (cli && r.cliName !== cli) return false;
-    if (hq && r.hq !== hq) return false;
-    if (month && r.month !== MONTHS[parseInt(month,10)-1]) return false;
-    if (year && r.year !== year) return false;
-    if (from && (!r.date || r.date < from)) return false;
-    if (to && (!r.date || r.date > to)) return false;
-    if (check && !(r.checks[check] || '').trim()) return false;
-    return true;
-  });
-  renderAll();
-  const el = document.getElementById('chartDateRange'); el.textContent = (from || to) ? `${from || '…'} → ${to || '…'}` : '';
+  const cli = clis(), type = only(), month = months(),
+        year = yearValue(), from = dateValue('fromDate'), to = dateValue('toDate');
+  allRecords.forEach(r => r.checks[SC] = num(r.checks['SPM Done (Summary)']) + num(r.checks['CVVRS Done (Summary)']));
+  filteredRecords = allRecords.filter(r =>
+    (!cli.length || cli.includes(r.cliName)) && (!month.length || month.includes(r.month)) && (!year || r.year === year) &&
+    (!from || (r.date && r.date >= from)) && (!to || (r.date && r.date <= to)) && (!picked().length || qty(r) > 0));
+  $('typeLabel').textContent = !picked().length ? 'All types' : only() || `${picked().length} types ticked`;
+  const all = document.querySelector('#cliList .all');
+  if (all) all.checked = !cli.length;
+  $('cliLabel').textContent = !cli.length ? 'All CLIs' : oneCli() || `${cli.length} CLIs ticked`;
+  $('monthLabel').textContent = !month.length ? 'All months' : month.length === 1 ? title(month[0]) : `${month.length} months ticked`;
+  renderChart(type);
+  renderDetails(type);
+  renderSC();
+  renderStats();
+  renderCrew();
 }
+
 function resetFilters() {
-  ['cliFilter','hqFilter','monthFilter','yearFilter','checkFilter','fromDate','toDate'].forEach(id => document.getElementById(id).value = '');
-  filteredRecords = [...allRecords]; renderAll(); document.getElementById('chartDateRange').textContent = '';
+  ['fromDate','toDate','yearFilter'].forEach(id => $(id).value = '');
+  $('scYear').value = SC_YEAR;
+  scOpen = false;
+  document.querySelectorAll('.multi input').forEach(b => b.checked = false);
+  applyFilters();
 }
 
-/* SUMS */
-function computeFieldCounts() {
-  fieldCounts = {}; MCDO_FIELDS.forEach(f => fieldCounts[f.key] = 0);
-  filteredRecords.forEach(r => MCDO_FIELDS.forEach(f => { fieldCounts[f.key] += num(r.checks[f.key]); }));
-  MCDO_FIELDS.forEach(f => fieldCounts[f.key] = Math.round(fieldCounts[f.key]*100)/100);
+// Same layout as the form's statistics section: [heading] or [label, sheet column, standing figure?]
+const STATS = [
+  ['Assigned LPs'],
+  ['No. of Assigned LPs Allotted (Total)', 'LP Allotted Total', true], ['— Category A', 'LP Allotted Cat A', true], ['— Category B', 'LP Allotted Cat B', true], ['— Category C', 'LP Allotted Cat C', true],
+  ['No. of Assigned LP – FPI (Total)', 'LP FPI Total'], ['— Category A', 'LP FPI Cat A'], ['— Category B', 'LP FPI Cat B'], ['— Category C', 'LP FPI Cat C'],
+  ['No. of Non-Assign LP Monitored', 'Non-Assign LP Monitored'], ['No. of Grading Changed During Month', 'Grading Changed During Month'],
+  ['ALPs Assigned'],
+  ['No. of ALPs Assigned (Allotted)', 'ALPs Allotted', true], ['No. of ALPs – FPI Done', 'ALPs FPI Done'], ['No. of ALPs – Counselled', 'ALPs Counselled'], ['No. of ALPs – Balance', 'ALPs Balance', true],
+  ['LP (Shunter) Assigned'],
+  ['No. of LP (Shunter) Assigned', 'LP (Shunter) Assigned', true]
+];
+// Work done is added up. Standing figures (allotted, balance) come from each CLI's latest report, so months are not counted twice
+function renderStats() {
+  const when = r => `${r.year}-${String(MONTHS.indexOf(r.month) + 1).padStart(2, '0')}-${r.date}`;
+  const total = (list, key) => list.reduce((s, r) => s + num(r.checks[key]), 0);
+  const figures = recs => {   // one CLI's numbers, in the order of the items
+    const latest = recs.reduce((a, r) => !a || when(r) >= when(a) ? r : a, null);
+    return STATS.filter(x => x[1]).map(([, key, standing]) => total(standing ? (latest ? [latest] : []) : recs, key));
+  };
+  const names = [...new Set(filteredRecords.map(r => r.cliName))].sort();
+  const data = names.map(n => figures(filteredRecords.filter(r => r.cliName === n)));
+  const sums = STATS.filter(x => x[1]).map((x, i) => data.reduce((s, row) => s + row[i], 0));
+  const pivot = names.length > 1;   // several CLIs: one row each. One CLI: the form's list
+  $('statTable').className = pivot ? 'pivot' : 'stats';
+  $('statTitle').textContent = `Assigned LP, ALP, LPS Statistics${oneCli() ? ' of ' + oneCli() : ''} - ${periodText()}`;
+  if (pivot) {
+    $('statHead').innerHTML = `<tr><th>CLI name</th>${STATS.filter(x => x[1]).map(x => `<th>${esc(x[1])}</th>`).join('')}</tr>`;
+    $('statBody').innerHTML = names.map((n, i) => `<tr><td>${esc(n)}</td>${data[i].map(v => `<td>${v}</td>`).join('')}</tr>`).join('');
+    $('statFoot').innerHTML = `<tr><td>Total</td>${sums.map(v => `<td>${v}</td>`).join('')}</tr>`;
+  } else {
+    let i = 0;
+    $('statHead').innerHTML = '<tr><th>Item</th><th>No.</th></tr>';
+    $('statBody').innerHTML = STATS.map(([label, key]) => !key ? `<tr class="group"><td colspan="2">${label}</td></tr>`
+      : `<tr><td>${label}</td><td><b>${sums[i++]}</b></td></tr>`).join('');
+    $('statFoot').innerHTML = '';
+  }
 }
-function renderAll() { computeFieldCounts(); renderCards(); renderChart(); renderTable(); updateGrandTotal(); }
-const fmt = v => v % 1 === 0 ? v : v.toFixed(2);
 
-/* CARDS (grouped) */
-function renderCards() {
-  const grid = document.getElementById('cardsGrid'); grid.innerHTML = '';
-  GROUPS.forEach(gp => {
-    const h = document.createElement('div');
-    h.style.cssText = 'grid-column:1/-1;font-size:12px;font-weight:800;letter-spacing:1.5px;color:var(--cyan);margin-top:10px;padding-bottom:4px;border-bottom:1px solid rgba(0,245,255,0.2);';
-    h.textContent = `${gp.icon} ${gp.title}`; grid.appendChild(h);
-    MCDO_FIELDS.filter(f => f.group === gp.id).forEach(f => {
-      const d = document.createElement('div'); d.className = `util-card uc-${f.color}`;
-      d.innerHTML = `<div class="uc-icon">${f.icon}</div><div class="uc-label">${f.label}</div><div class="uc-value">${fmt(fieldCounts[f.key]||0)}</div><div class="uc-sub">total sum</div>`;
-      d.onclick = () => { document.getElementById('checkFilter').value = f.key; applyFilters(); };
-      grid.appendChild(d);
+// LP / ALP monitoring and beat entries of the filtered reports, laid out like the form.
+// A single ticked CLI is named in the heading instead of in every row
+function renderCrew() {
+  $('crewDetails').hidden = tab === 'crew';
+  const cli = oneCli();
+  const recs = [...filteredRecords].sort((a, b) => a.cliName.localeCompare(b.cliName) || (b.date || '').localeCompare(a.date || ''));
+  const first = ['S.No', ...(cli ? [] : ['CLI name'])];
+  const th = (list, attrs = '') => list.map(h => `<th${attrs}>${h}</th>`).join('');
+  const fill = (id, key, fields, cols, empty) => {
+    const body = recs.flatMap(r => r[key].map(x => [...(cli ? [] : [r.cliName]), ...fields.map(f => x[f])]));
+    $(id).innerHTML = body.map((v, i) => `<tr><td>${i + 1}</td>${v.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
+      || `<tr><td colspan="${cols}">${empty}</td></tr>`;
+  };
+  const suffix = `${cli ? ' of ' + cli : ''} - ${periodText()}`;
+
+  $('crewTitle').textContent = 'Monitoring Details of Assigned LP, ALP and LPS' + suffix;
+  $('crewHead').innerHTML = `<tr>${th(first, ' rowspan="2"')}<th class="lp" colspan="4">Assigned LP</th><th class="alp" colspan="3">Assigned ALP / LPS</th></tr>
+    <tr>${th(['Grade', 'Name of assigned LP', 'Date of FP', 'Date of lobby counselling', 'Name of assigned ALP / LPS (with grade)', 'Date of FP', 'Date of lobby counselling'])}</tr>`;
+  fill('crewBody', 'lpRows', ['grade', 'lp', 'lpFP', 'lpLC', 'alp', 'alpFP', 'alpLC'], first.length + 7, 'No LP / ALP entries for these filters.');
+
+  $('beatTitle').textContent = 'End-to-End Beats Conducted' + suffix;
+  $('beatHead').innerHTML = `<tr>${th([...first, 'Date', 'Name of LP', 'Loco No', 'Train No', 'From', 'To', 'Abnormality noticed'])}</tr>`;
+  fill('beatBody', 'beatRows', ['date', 'lp', 'loco', 'train', 'from', 'to', 'abn'], first.length + 7, 'No beat entries for these filters.');
+}
+
+// Chart title carries the selected CLI and period
+function periodText() {
+  const m = months().map(title).join(', '), y = yearValue(), from = dateValue('fromDate'), to = dateValue('toDate');
+  const dmy = d => d.split('-').reverse().join('/');
+  const parts = [];
+  if (m || y) parts.push([m, y].filter(Boolean).join(' '));
+  if (from) parts.push('from ' + dmy(from));
+  if (to) parts.push('to ' + dmy(to));
+  return parts.join(', ') || 'All dates';
+}
+
+// Times = reports in which the check was done, Sum = total checks
+function stats(type) {
+  return (type ? [type] : chosen()).map(t => ({ t,
+    times: filteredRecords.filter(r => num(r.checks[t]) > 0).length,
+    sum: filteredRecords.reduce((s, r) => s + num(r.checks[t]), 0) }));
+}
+
+function renderDetails(type) {
+  const list = (type ? [type] : chosen()).flatMap(t => split([t]).map(p => ({ ...stats(p)[0], sc: t === SC })));
+  $('detailBody').innerHTML = list.map(x => `<tr${x.sc ? ' class="open" onclick="toggleSC()"' : ''}><td>${x.sc ? `<button type="button" class="link">${shortName(x.t)}</button>` : esc(x.t)}</td><td>${x.times}</td><td><b>${x.sum}</b></td></tr>`).join('');
+  $('detailFoot').innerHTML = `<tr><td>Total</td><td>${list.reduce((s, x) => s + x.times, 0)}</td><td>${list.reduce((s, x) => s + x.sum, 0)}</td></tr>`;
+}
+
+// One type across all CLIs compares CLIs; otherwise compare types
+function renderChart(type) {
+  const cli = oneCli();
+  $('chartTitle').textContent = `${clis().join(', ') || 'Division'} ${tab === 'insp' ? 'Inspection' : 'Ambush'} Summary - ${periodText()}`;
+  if (!window.Chart) return;
+  let pairs;
+  if (type && !cli) {
+    const by = {};
+    filteredRecords.forEach(r => by[r.cliName] = (by[r.cliName] || 0) + qty(r, type));
+    pairs = Object.entries(by);
+  } else {
+    // KM figures are far larger than the counts, so the chart leaves them out unless one is picked
+    pairs = stats(type).filter(x => type || !/KM$/.test(x.t)).map(x => [x.t, x.sum]);
+  }
+  if (chart) chart.destroy();
+  chart = new Chart($('mainChart'), {
+    type: 'bar',
+    data: { labels: pairs.map(p => p[0]), datasets: [{ label: 'Sum', data: pairs.map(p => p[1]), backgroundColor: '#00a0bf', borderRadius: 4, maxBarThickness: 60 }] },
+    options: { onClick: (e, hit) => { if (hit.length && pairs[hit[0].index][0] === SC) toggleSC(); }, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 90, font: { size: 10 } } }, y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+}
+
+function toggleSC() {
+  scOpen = !scOpen;
+  renderSC();
+  if (!$('scPanel').hidden) $('scPanel').scrollIntoView({ behavior: 'smooth' });
+}
+
+let pie = null;
+// SPM against CVVRS for the SPM AND CVVRS tab
+function renderPie() {
+  const show = tab === 'sc';
+  $('piePanel').hidden = !show;
+  if (pie) { pie.destroy(); pie = null; }
+  if (!show) return;
+  const pairs = ['SPM', 'CVVRS'].map(p => [p, filteredRecords.reduce((s, r) => s + num(r.checks[`${p} Done (Summary)`]), 0)]);
+  const sum = pairs[0][1] + pairs[1][1];
+  $('pieTitle').textContent = `SPM vs CVVRS${oneCli() ? ' of ' + oneCli() : ''} - ${periodText()} (Total ${sum})`;
+  $('pieBox').hidden = !sum;
+  $('pieEmpty').hidden = !!sum;
+  if (!sum || !window.Chart) return;
+  pie = new Chart($('pieChart'), {
+    type: 'pie',
+    data: { labels: pairs.map(p => `${p[0]}: ${p[1]} (${(p[1] * 100 / sum).toFixed(1)}%)`), datasets: [{ data: pairs.map(p => p[1]), backgroundColor: ['#006d82', '#e8871e'] }] },
+    options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { position: window.innerWidth < 700 ? 'bottom' : 'right' } } }
+  });
+}
+
+// Open when the row or bar is clicked, or when the type is picked in the filter
+function renderSC() {
+  renderPie();
+  $('scPanel').hidden = tab !== 'sc';
+  const rows = [...filteredRecords].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  // Heading month and year: the filter if set, otherwise whatever the records cover
+  const found = key => [...new Set(rows.map(r => r[key]).filter(Boolean))];
+  const month = months().length ? months().map(title).join(', ') : found('month').length === 1 ? title(found('month')[0]) : 'All months';
+  const year = yearValue() || (found('year').length === 1 ? found('year')[0] : 'All years');
+  const total = key => rows.reduce((s, r) => s + num(r.checks[key]), 0);
+  $('scCounts').innerHTML = `<b>No. of SPM: ${total(PARTS[0])}</b><b>No. of CVVRS: ${total(PARTS[1])}</b>`;
+  // Selected CLI: one line for each month and year with its SPM and CVVRS numbers
+  const cli = oneCli();
+  const summary = tab === 'sc' || clis().length > 0;
+  $('cliCard').hidden = !summary;
+  if (summary) {
+    const periods = {};
+    rows.forEach(r => {
+      const x = periods[`${r.cliName}|${r.year}|${r.month}`] ||= { cli: r.cliName, month: r.month, year: r.year, hq: new Set(), spm: 0, cvvrs: 0 };
+      if (r.hq) x.hq.add(r.hq);
+      x.spm += num(r.checks[PARTS[0]]);
+      x.cvvrs += num(r.checks[PARTS[1]]);
     });
+    $('cliTitle').textContent = `SPM and CVVRS Detail of ${clis().join(', ') || 'All CLIs'}`;
+    $('cliBody').innerHTML = Object.values(periods)
+      .filter(x => x.spm > 0 || x.cvvrs > 0)
+      .sort((a, b) => a.cli.localeCompare(b.cli) || b.year.localeCompare(a.year) || MONTHS.indexOf(b.month) - MONTHS.indexOf(a.month))
+      .map(x => `<tr><td>${esc(x.cli)}</td><td>${esc([...x.hq].join(', '))}</td><td>${esc(x.month)}</td><td>${esc(x.year)}</td><td><b>${x.spm}</b></td><td><b>${x.cvvrs}</b></td></tr>`).join('')
+      || '<tr><td colspan="6">No SPM or CVVRS entries for these filters.</td></tr>';
+  }
+  ['SPM', 'CVVRS'].forEach(p => {
+    const id = p.toLowerCase(), done = `${p} Done (Summary)`, count = `${p} Count (Detail Table)`;
+    const list = rows.filter(r => num(r.checks[done]) || num(r.checks[count]) || r.extra[p].length);
+    const extra = extraCols[p] || [];   // detail columns such as loco or train no, when the sheet has them
+    const base = r => [...(cli ? [] : [r.cliName, r.hq]), r.dateRaw || r.date];
+    const head = ['S.No', ...(cli ? [] : ['CLI name', 'HQ']), 'Date of submission', ...(extra.length ? extra.map(c => c.h.replace(/^(SPM\s*(\/|&|AND)\s*CVVRS|SPM|CVVRS)[\s:-]*/i, '')) : [`${p} done`, `${p} count (detail table)`])];
+    const body = list.flatMap(r => !extra.length ? [[...base(r), num(r.checks[done]), num(r.checks[count])]]
+      : (r.extra[p].length ? r.extra[p] : [extra.map(() => '')]).map(v => [...base(r), ...v]));
+    $(id + 'Title').textContent = `${p} Details for the Month of ${month}, Year ${year}`;
+    $(id + 'Head').innerHTML = `<tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>`;
+    $(id + 'Body').innerHTML = body.map((v, i) => `<tr><td>${i + 1}</td>${v.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
+      || `<tr><td colspan="${head.length}">No ${p} entries for these filters.</td></tr>`;
+    $(id + 'Foot').innerHTML = extra.length ? '' : `<tr><td colspan="${head.length - 2}">Total</td><td>${total(done)}</td><td>${total(count)}</td></tr>`;
   });
-  document.getElementById('resultInfo').textContent = `Showing ${filteredRecords.length} of ${allRecords.length} submissions`;
+  // Only SPM AND CVVRS ticked: hide the chart and Ambush Details
+  const alone = only() === SC;
+  document.querySelector('.split').hidden = alone || ['crew', 'mon', 'beat', 'sc'].includes(tab);
 }
 
-/* CHART (per group) */
-function renderChart() {
-  const ctx = document.getElementById('mainChart').getContext('2d');
-  if (mainChartInstance) { mainChartInstance.destroy(); mainChartInstance = null; }
-  const fields = MCDO_FIELDS.filter(f => f.group === currentChartGroup);
-  const labels = fields.map(f => f.label.length > 22 ? f.label.slice(0,21) + '…' : f.label);
-  const data = fields.map(f => fieldCounts[f.key] || 0);
-  const dn = currentChartType === 'doughnut', bar = currentChartType === 'bar';
-  mainChartInstance = new Chart(ctx, {
-    type: currentChartType,
-    data: { labels: dn ? fields.map(f => f.label) : labels, datasets: [{ label:'Sum', data,
-      backgroundColor: dn ? CHART_COLORS.map(c => c+'bb') : bar ? CHART_COLORS.map(c => c+'44') : 'transparent',
-      borderColor: CHART_COLORS, borderWidth: dn ? 2 : bar ? 1.5 : 2.5, borderRadius: bar ? 6 : 0,
-      pointBackgroundColor: CHART_COLORS, pointRadius: currentChartType === 'line' ? 5 : 0, tension:0.4,
-      fill: currentChartType === 'line' ? { target:'origin', above:'rgba(0,245,255,0.07)' } : false }] },
-    options: { responsive:true, maintainAspectRatio:false,
-      plugins: { legend:{ display:dn, position:'right', labels:{ color:'#94a3b8', font:{size:9}, boxWidth:10 } },
-        tooltip:{ backgroundColor:'rgba(2,6,23,0.95)', borderColor:'rgba(0,245,255,0.4)', borderWidth:1, titleColor:'#00f5ff', bodyColor:'#e2e8f0',
-          callbacks:{ title: i => fields[i[0].dataIndex].label, label: i => `  Sum: ${i.raw}` } } },
-      scales: dn ? {} : { x:{ ticks:{ color:'#94a3b8', font:{size:10}, maxRotation:40 }, grid:{ color:'rgba(255,255,255,0.04)' } },
-                          y:{ beginAtZero:true, ticks:{ color:'#94a3b8', font:{size:11} }, grid:{ color:'rgba(255,255,255,0.06)' } } } }
+// Landscape PDF of whatever the filters currently show
+function generatePDF() {
+  if (['crew', 'mon', 'beat', 'sc'].includes(tab)) return reportPDF();
+  if (!window.jspdf) return showBanner('The PDF tool did not load. Check the internet connection and refresh the page.');
+  if (!filteredRecords.length) return showBanner('No records match these filters, so there is nothing to put in the PDF.');
+  $('statusBanner').style.display = 'none';
+  const type = only(), cli = oneCli();
+  const list = chosen();
+  const trim = row => cli ? row.filter((v, i) => i !== 1 && i !== 2) : row;   // summary: CLI name, HQ
+  const hqs = [...new Set(filteredRecords.map(r => r.hq))].join(', ');
+  const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const names = [...new Set(filteredRecords.map(r => r.cliName))].sort();
+  const sumOf = (recs, t) => recs.reduce((s, r) => s + num(r.checks[t]), 0);
+  const byCli = names.map(n => filteredRecords.filter(r => r.cliName === n));
+  const total = byCli.map(recs => recs.reduce((s, r) => s + qty(r, type), 0));
+  const grand = total.reduce((a, b) => a + b, 0);
+
+  doc.setFontSize(13);
+  doc.text(`${tab === 'insp' ? 'INSPECTION AND OTHER DATA' : 'AMBUSH CHECK'} REPORT - RAIPUR DIVISION, S.E.C. RAILWAY`, 148.5, 13, { align: 'center' });
+  doc.setFontSize(9);
+  doc.text(`CLI: ${cli ? `${cli}   |   HQ: ${hqs}` : clis().length ? clis().length + ' selected' : 'All'}   |   ${tab === 'insp' ? 'Inspection' : 'Ambush'} type: ${picked().length > 1 ? picked().length + ' selected' : type || 'All'}   |   Period: ${periodText()}`, 148.5, 19, { align: 'center' });
+
+  let y = 25;
+  const section = (title, options) => {
+    if (y > 170) { doc.addPage(); y = 14; }
+    doc.setFontSize(11);
+    doc.text(title, 10, y);
+    doc.autoTable(Object.assign({ startY: y + 2, theme: 'grid', margin: { left: 10, right: 10, bottom: 12 },
+      styles: { fontSize: 8, cellPadding: 1.6, overflow: 'linebreak', textColor: 0 },
+      headStyles: { fillColor: [0, 109, 130], textColor: 255 },
+      footStyles: { fillColor: [233, 248, 251], textColor: 0, fontStyle: 'bold' },
+      showFoot: 'lastPage' }, options));
+    y = doc.lastAutoTable.finalY + 9;
+  };
+
+  const finish = () => {
+    const pages = doc.getNumberOfPages();
+    for (let p = 1; p <= pages; p++) {
+      doc.setPage(p);
+      doc.setFontSize(8);
+      doc.text(`Generated ${new Date().toLocaleDateString('en-GB')}`, 10, 204);
+      doc.text(`Page ${p} of ${pages}`, 287, 204, { align: 'right' });
+    }
+    doc.save(tab === 'insp' ? 'Inspection_Report.pdf' : 'Ambush_Report.pdf');
+  };
+  if (tab === 'insp') {
+    section('Inspection details against CLI', {
+      head: [['Inspection / item', ...names, 'Total']],
+      body: list.map(t => [t, ...byCli.map(recs => sumOf(recs, t)), sumOf(filteredRecords, t)]),
+      columnStyles: { 0: { cellWidth: 50 } },
+      styles: { fontSize: 7.5, textColor: 0, cellPadding: 1.1, halign: 'center', minCellWidth: 24 },
+      horizontalPageBreak: names.length > 8, horizontalPageBreakRepeat: 0
+    });
+    return finish();
+  }
+
+  section('1. CLI-wise summary', {
+    head: [trim(['S.No', 'CLI name', 'HQ', 'Reports', 'Ambush types done', 'Total ambush'])],
+    body: names.map((n, i) => trim([i + 1, n, [...new Set(byCli[i].map(r => r.hq))].join(', '), byCli[i].length,
+      list.filter(t => sumOf(byCli[i], t) > 0).length, total[i]])),
+    foot: [cli ? ['Total', filteredRecords.length, '', grand] : ['', 'Total', '', filteredRecords.length, '', grand]]
   });
-}
-function switchChart(type) {
-  currentChartType = type;
-  ['btnBar','btnLine','btnDoughnut'].forEach(id => document.getElementById(id).classList.remove('active'));
-  document.getElementById(type === 'bar' ? 'btnBar' : type === 'line' ? 'btnLine' : 'btnDoughnut').classList.add('active');
-  renderChart();
-}
-function switchGroup(id) { currentChartGroup = id; renderChart(); }
 
-/* TABLE — one row per submission, click row for LP table + Beat table */
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function renderTable() {
-  const tbody = document.getElementById('tableBody');
-  document.getElementById('tableBadge').textContent = `${filteredRecords.length} Submissions`;
-  if (!filteredRecords.length) { tbody.innerHTML = `<tr><td colspan="16"><div class="empty-msg"><div class="empty-icon">📭</div>No records match the selected filters</div></td></tr>`; return; }
-  const sorted = [...filteredRecords].sort((a,b) => (b.date||'').localeCompare(a.date||''));
-  tbody.innerHTML = sorted.map((r,i) => {
-    const c = k => esc(r.checks[k] || '—');
-    const lpT = r.lpRows.length ? `<table class="dtbl" style="margin:6px 0;"><thead><tr><th>S.No</th><th>Grade</th><th>LP</th><th>LP FP</th><th>LP Lobby Couns.</th><th>ALP/LPS</th><th>ALP FP</th><th>ALP Lobby Couns.</th></tr></thead><tbody>${r.lpRows.map(x => `<tr><td>${esc(x.sno)}</td><td>${esc(x.grade)}</td><td>${esc(x.lp)}</td><td>${esc(x.lpFP)}</td><td>${esc(x.lpLC)}</td><td>${esc(x.alp)}</td><td>${esc(x.alpFP)}</td><td>${esc(x.alpLC)}</td></tr>`).join('')}</tbody></table>` : '<div style="color:var(--t3)">No LP table rows</div>';
-    const btT = r.beatRows.length ? `<table class="dtbl" style="margin:6px 0;"><thead><tr><th>Beat Date</th><th>LP Name</th><th>Loco No</th><th>Train No</th><th>From</th><th>To</th></tr></thead><tbody>${r.beatRows.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.lp)}</td><td>${esc(x.loco)}</td><td>${esc(x.train)}</td><td>${esc(x.from)}</td><td>${esc(x.to)}</td></tr>`).join('')}</tbody></table>` : '<div style="color:var(--t3)">No beat rows</div>';
-    return `<tr style="cursor:pointer;" onclick="document.getElementById('dt${r.id}').style.display = document.getElementById('dt${r.id}').style.display==='none'?'table-row':'none'">
-      <td style="color:var(--t3);font-size:10px;">${i+1}</td>
-      <td style="color:var(--t2);">${esc(r.timestamp)}</td>
-      <td style="color:var(--t1);font-weight:700;">${esc(r.cliName)}</td>
-      <td><span class="badge badge-purple">${esc(r.hq)}</span></td>
-      <td>${esc(r.month)}</td>
-      <td style="color:var(--cyan);font-weight:700;">${esc(r.dateRaw || r.date)}</td>
-      <td>${c('LP Allotted Total')}</td><td>${c('LP FPI Total')}</td><td>${c('ALPs Allotted')}</td><td>${c('ALPs Counselled')}</td>
-      <td>${c('Ambush Grand Total')}</td><td>${c('SPM Done (Summary)')}</td><td>${c('CVVRS Done (Summary)')}</td>
-      <td>${esc(r.checks['Overdue Cat A']||'—')}/${esc(r.checks['Overdue Cat B']||'—')}/${esc(r.checks['Overdue Cat C']||'—')}</td>
-      <td style="color:var(--t2);">${esc(r.abnormal)}</td><td style="color:var(--t2);">${esc(r.action)}</td></tr>
-      <tr id="dt${r.id}" style="display:none;"><td colspan="16" style="background:rgba(0,0,0,0.25);padding:10px 16px;">
-        <div style="font-weight:800;color:var(--cyan);font-size:11px;letter-spacing:1px;">LP / ALP TABLE</div>${lpT}
-        <div style="font-weight:800;color:var(--cyan);font-size:11px;letter-spacing:1px;margin-top:8px;">BEAT TABLE</div>${btT}
-        ${r.overdueReason ? `<div style="margin-top:8px;color:var(--t2);"><b>Overdue Reason:</b> ${esc(r.overdueReason)}</div>` : ''}</td></tr>`;
-  }).join('');
+  section('2. Ambush type against CLI', {
+    head: [['Ambush type', ...names, 'Total']],
+    body: list.map(t => [t, ...byCli.map(recs => sumOf(recs, t)), sumOf(filteredRecords, t)]),
+    foot: [['Total', ...total, grand]],
+    columnStyles: { 0: { cellWidth: 50 } },
+    styles: { fontSize: 7.5, textColor: 0, cellPadding: 1.1, halign: 'center', minCellWidth: 24 },
+    horizontalPageBreak: names.length > 8, horizontalPageBreakRepeat: 0
+  });
+
+  const rows = [...filteredRecords].sort((a, b) => a.cliName.localeCompare(b.cliName) || (a.date || '').localeCompare(b.date || ''));
+  if (y > 140) { doc.addPage(); y = 14; } // keeps the heading with its first report
+  section('3. Report-wise details', {
+    head: [cli ? ['Date', 'Month', 'Ambush done (type: count)', 'Total', 'Abnormalities', 'Action taken'] : ['CLI name', 'Date', 'HQ', 'Month', 'Ambush done (type: count)', 'Total', 'Abnormalities', 'Action taken']],
+    body: rows.map(r => [...(cli ? [r.dateRaw || r.date] : [r.cliName, r.dateRaw || r.date, r.hq]), `${r.month} ${r.year}`,
+      list.filter(t => num(r.checks[t])).map(t => `${t}: ${num(r.checks[t])}`).join(', '), qty(r, type), r.abnormal, r.action]),
+    columnStyles: cli ? { 0: { cellWidth: 26 }, 1: { cellWidth: 30 }, 2: { cellWidth: 105 }, 3: { cellWidth: 16 }, 4: { cellWidth: 52 }, 5: { cellWidth: 48 } } : { 0: { cellWidth: 42 }, 1: { cellWidth: 22 }, 2: { cellWidth: 16 }, 3: { cellWidth: 26 }, 4: { cellWidth: 80 }, 5: { cellWidth: 14 }, 6: { cellWidth: 42 }, 7: { cellWidth: 35 } },
+    rowPageBreak: 'avoid'
+  });
+
+  finish();
 }
 
-function updateGrandTotal() {
-  document.getElementById('grandTotalBadge').textContent = `Submissions: ${filteredRecords.length}`;
+// Landscape PDF of the SPM and CVVRS report exactly as shown on screen
+function reportPDF() {
+  if (!window.jspdf) return showBanner('The PDF tool did not load. Check the internet connection and refresh the page.');
+  const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  doc.setFontSize(13);
+  doc.text(`${tab === 'beat' ? 'END TO END BEAT' : tab === 'crew' ? 'CREW DATA' : tab === 'mon' ? 'LP, ALP, LPS MONITORING' : 'SPM AND CVVRS'} REPORT - RAIPUR DIVISION, S.E.C. RAILWAY`, 148.5, 12, { align: 'center' });
+  let y = 18;
+  const section = (heading, body) => {
+    const lines = doc.splitTextToSize($(heading).textContent, 277);
+    if (y > 170) { doc.addPage(); y = 14; }
+    doc.setFontSize(10);
+    doc.text(lines, 10, y);
+    doc.autoTable({ html: $(body).closest('table'), startY: y + 2 + (lines.length - 1) * 4.5, theme: 'grid', margin: { left: 10, right: 10, bottom: 12 },
+      styles: { fontSize: 8, cellPadding: 1.5, overflow: 'linebreak', textColor: 0 },
+      headStyles: { fillColor: [0, 109, 130], textColor: 255 },
+      footStyles: { fillColor: [233, 248, 251], textColor: 0, fontStyle: 'bold' }, showFoot: 'lastPage',
+      ...($(body).closest('table').classList.contains('pivot') ? { styles: { fontSize: 7, cellPadding: 1, halign: 'center', textColor: 0 }, columnStyles: { 0: { cellWidth: 40, halign: 'left' } } } : {}) });
+    y = doc.lastAutoTable.finalY + 9;
+  };
+  if (tab === 'beat') section('beatTitle', 'beatBody');
+  else if (tab === 'crew') section('statTitle', 'statBody');
+  else if (tab === 'mon') section('crewTitle', 'crewBody');
+  else {
+    if (tab === 'sc' && pie) {
+      const w = Math.min(250, 125 * pie.width / pie.height), h = w * pie.height / pie.width;
+      doc.setFontSize(10);
+      doc.text($('pieTitle').textContent, 10, y);
+      doc.addImage(pie.toBase64Image(), 'PNG', (297 - w) / 2, y + 3, w, h);
+      doc.addPage(); y = 14;
+    }
+    if (!$('cliCard').hidden) section('cliTitle', 'cliBody');
+    section('spmTitle', 'spmBody');
+    section('cvvrsTitle', 'cvvrsBody');
+  }
+  const pages = doc.getNumberOfPages();
+  for (let p = 1; p <= pages; p++) {
+    doc.setPage(p);
+    doc.setFontSize(8);
+    doc.text(`Page ${p} of ${pages}`, 287, 204, { align: 'right' });
+  }
+  doc.save(tab === 'beat' ? 'End_To_End_Beat_Report.pdf' : tab === 'crew' ? 'Crew_Data_Report.pdf' : tab === 'mon' ? 'LP_ALP_LPS_Monitoring_Report.pdf' : 'SPM_CVVRS_Report.pdf');
 }
 
-/* ============================================================
-   BANNER
-============================================================ */
 function showBanner(html) {
-  const b = document.getElementById('statusBanner');
-  b.style.display = 'flex';
-  b.innerHTML = `<span style="font-size:16px;">ℹ️</span><div style="flex:1;">${html}</div>
-    <button class="btn" style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,245,255,0.3);color:var(--cyan);font-size:11px;padding:4px 10px;" onclick="fetchData()">🔄 Retry</button>
-    <button onclick="this.parentElement.style.display='none'" style="background:none;border:none;color:var(--t3);cursor:pointer;font-size:16px;">✕</button>`;
+  $('statusBanner').style.display = 'block';
+  $('statusBanner').innerHTML = html;
 }
 
-/* ============================================================
-   CLOCK
-============================================================ */
-function updateClock() {
-  document.getElementById('clockEl').textContent =
-    new Date().toLocaleTimeString('en-IN', { hour12:false });
-}
-updateClock();
-setInterval(updateClock, 1000);
-
-/* ============================================================
-   INIT
-============================================================ */
-// Set default date range (current month)
-(function() {
-  const today = new Date();
-  const y = today.getFullYear();
-  const m = String(today.getMonth()+1).padStart(2,'0');
-  document.getElementById('yearFilter').value = String(y);
-  document.getElementById('monthFilter').value = m;
-})();
-
-window.addEventListener('load', () => {
-  fetchData();
+document.querySelector('.filters').addEventListener('change', e => {
+  if (e.target.classList.contains('all')) document.querySelectorAll('#cliList input:not(.all)').forEach(b => b.checked = false);
+  applyFilters();
 });
+window.addEventListener('load', fetchData);
 </script>
 </body>
 </html>
